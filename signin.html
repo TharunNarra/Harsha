@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WISE – Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="login.css" />
+  <link rel="icon" href="data:," />
+</head>
+<body>
+  <div class="login-container">
+    <!-- Animated Background -->
+    <div class="background-animation">
+      <div class="gradient-orb orb-1"></div>
+      <div class="gradient-orb orb-2"></div>
+      <div class="gradient-orb orb-3"></div>
+      <div class="gradient-orb orb-4"></div>
+      <div class="gradient-orb orb-5"></div>
+    </div>
+    
+    <!-- Floating Particles -->
+    <div class="particles">
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="login-content">
+      <!-- Logo and Branding -->
+      <div class="brand-section">
+        <div class="logo-container">
+          <div class="logo-icon">✋</div>
+          <h1 class="brand-title"><span class="ai-logo">🤖</span> WISE</h1>
+        </div>
+        <p class="brand-tagline">Well-being Inclusion Sign-language Education</p>
+      </div>
+
+      <!-- Login Card -->
+      <div class="login-card">
+        <div class="card-header">
+          <h2>Welcome Back</h2>
+          <p>Sign in to continue your journey</p>
+        </div>
+
+        <form id="login-form" class="login-form">
+          <!-- Email Input -->
+          <div class="input-group">
+            <label for="email">Email Address</label>
+            <div class="input-wrapper">
+              <span class="input-icon">📧</span>
+              <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                placeholder="Enter your email"
+                required
+                autocomplete="email"
+              />
+            </div>
+          </div>
+
+          <!-- Password Input -->
+          <div class="input-group">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔒</span>
+              <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+              />
+              <button type="button" class="toggle-password" id="toggle-password">
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <!-- Remember Me & Forgot Password -->
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="remember-me" name="remember-me" />
+              <span>Remember me</span>
+            </label>
+            <a href="#" class="forgot-password" id="forgot-password">Forgot password?</a>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="submit-button" id="submit-button">
+            <span class="button-text">Sign In</span>
+            <span class="button-loader"></span>
+          </button>
+
+          <!-- Divider -->
+          <div class="divider">
+            <span>or continue with</span>
+          </div>
+
+          <!-- Social Login -->
+          <div class="social-login">
+            <button type="button" class="social-button google" id="google-login">
+              <span class="social-icon">🔍</span>
+              <span>Google</span>
+            </button>
+            <button type="button" class="social-button github" id="github-login">
+              <span class="social-icon">💻</span>
+              <span>GitHub</span>
+            </button>
+            <button type="button" class="social-button microsoft" id="microsoft-login">
+              <span class="social-icon">🪟</span>
+              <span>Microsoft</span>
+            </button>
+          </div>
+
+          <!-- Sign Up Link -->
+          <div class="signup-link">
+            <p>Don't have an account? <a href="#" id="signup-link">Sign up for free</a></p>
+          </div>
+        </form>
+
+        <!-- Guest Mode -->
+        <div class="guest-mode">
+          <button type="button" class="guest-button" id="guest-button">
+            Continue as Guest
+          </button>
+        </div>
+      </div>
+
+      <!-- Features Preview -->
+      <div class="features-preview">
+        <div class="feature-item">
+          <div class="feature-icon">🤖</div>
+          <h3>Free AI</h3>
+          <p>No API key needed</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">✋</div>
+          <h3>ASL Recognition</h3>
+          <p>Real-time sign detection</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🌐</div>
+          <h3>Multi-language</h3>
+          <p>6 languages supported</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>
+{
+  "cells": [],
+  "metadata": {
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 2
+}

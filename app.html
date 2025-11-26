@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WISE – Well-being Inclusion Sign-language Education</title>
+  <script
+    src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"
+    crossorigin="anonymous" defer
+  ></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"
+    crossorigin="anonymous" defer
+  ></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+    crossorigin="anonymous" defer
+  ></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"
+    crossorigin="anonymous" defer
+  ></script>
+  <script src="anime.min.js" defer></script>
+  <script src="translations.js" defer></script>
+
+  <link rel="stylesheet" type="text/css" href="styles.css" />
+  <link rel="stylesheet" type="text/css" href="styles-advanced.css" />
+  <link rel="stylesheet" type="text/css" href="features-styles.css" />
+  <link rel="stylesheet" type="text/css" href="room-styles.css" />
+  <!-- Fonts with Telugu and Tamil glyph support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;700&family=Noto+Sans+Tamil:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" href="data:," />
+</head>
+<body>
+  <div id="overlay">
+    <div id="overlay-text"></div>
+  </div>
+  
+  <div class="navbar">
+    <div class="nav-items">
+      <div class="brand-display">
+        <h1 class="title" data-i18n="appTitle"><span class="ai-logo">🤖</span> WISE</h1>
+        <p class="brand-tagline">Well-being Inclusion Sign-language Education</p>
+      </div>
+      <div class="nav-controls">
+        <div class="input">
+          <input id="room-input" class="room-input" placeholder="Enter Room ID" />
+          <button onclick="createRoom()" class="button-32" id="create-button" role="button">
+            Create Room
+          </button>
+          <button onclick="joinRoom()" class="button-32" id="join-button" role="button" data-state="join">
+            <span data-i18n="joinRoom">Join Room</span>
+          </button>
+          <button onclick="toggleSettings()" class="button-32" id="settings-button" role="button" title="Settings">
+            ⚙️
+          </button>
+          <button onclick="togglePracticeMode()" class="button-32" id="practice-button" role="button" title="Practice Mode">
+            📚
+          </button>
+          <div class="features-dropdown">
+            <button class="button-32" id="features-menu-btn" title="More Features">⚡ Features</button>
+            <div class="dropdown-menu" id="features-menu">
+              <button onclick="window.resumeAnalyzer.toggle()" class="dropdown-item">📄 Resume Analyzer</button>
+              <button onclick="window.mockInterview.toggle()" class="dropdown-item">🎤 Mock Interview</button>
+              <button onclick="window.mockTest.toggle()" class="dropdown-item">📝 Mock Test</button>
+              <button onclick="window.voiceAssistant.toggle()" class="dropdown-item">🎤 Voice Assistant</button>
+              <button onclick="window.translator.toggle()" class="dropdown-item">🌐 Translator</button>
+              <button onclick="window.complaintMgmt.toggle()" class="dropdown-item">📋 Complaints</button>
+              <button onclick="window.flightBooking.toggle()" class="dropdown-item">✈️ Flight Booking</button>
+            <button onclick="window.githubIntegration.toggle()" class="dropdown-item">🐙 GitHub Hub</button>
+            </div>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <div class="nav-clock" id="nav-clock">--:--</div>
+          <button onclick="window.location.href='signin.html'" class="button-ghost" id="signin-button">
+            Sign In
+          </button>
+          <button onclick="logout()" class="button-32" id="logout-button" role="button" title="Logout" style="display: none;">
+            🚪 Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside id="wise-sidebar" class="wise-sidebar">
+    <div class="sidebar-header">
+      <div>
+        <p class="sidebar-label">Workspace</p>
+        <h2>WISE – Full Stack ASL Lab</h2>
+      </div>
+      <button class="button-ghost small" onclick="toggleSettings()">⚙️ Settings</button>
+    </div>
+    <section class="sidebar-section">
+      <h3>Profile snapshot</h3>
+      <div class="sidebar-kv">
+        <span>Name</span>
+        <strong id="sidebar-user-name">Guest</strong>
+      </div>
+      <div class="sidebar-kv">
+        <span>Status</span>
+        <strong id="sidebar-user-status">Guest Mode</strong>
+      </div>
+      <div class="sidebar-kv">
+        <span>Last login</span>
+        <strong id="sidebar-last-login">—</strong>
+      </div>
+    </section>
+    <section class="sidebar-section">
+      <h3>Help & Info</h3>
+      <ul class="sidebar-list" id="sidebar-help-list"></ul>
+    </section>
+    <section class="sidebar-section">
+      <h3>Health pulse (no API key)</h3>
+      <div class="sidebar-metric">
+        <div>
+          <p>Heart rate</p>
+          <strong id="health-heart-rate">-- bpm</strong>
+        </div>
+        <div>
+          <p>Breathing</p>
+          <strong id="health-breath-rate">-- rpm</strong>
+        </div>
+      </div>
+      <p id="health-status-text" class="sidebar-hint">Waiting for data…</p>
+      <button class="button-32 small" onclick="window.wellnessEngine?.startBreathingDrill()">Start breathing drill</button>
+    </section>
+    <section class="sidebar-section">
+      <h3>Sustainability feed</h3>
+      <div class="sidebar-metric">
+        <div>
+          <p>Eco score</p>
+          <strong id="sustain-score">--</strong>
+        </div>
+        <div>
+          <p>Carbon today</p>
+          <strong id="sustain-carbon">-- kg</strong>
+        </div>
+      </div>
+      <p id="sustain-tip" class="sidebar-hint">Real-time tips arrive here.</p>
+      <button class="button-32 small" onclick="window.wellnessEngine?.logEcoAction()">Log eco action</button>
+    </section>
+    <section class="sidebar-section">
+      <h3>Quick actions</h3>
+      <div class="sidebar-actions">
+        <button class="button-32 small" onclick="toggleSettings()">Open Settings</button>
+        <button class="button-32 small" onclick="togglePracticeMode()">Practice</button>
+        <button class="button-32 small" onclick="window.aiChatUI?.toggleChat()">AI Chat</button>
+      </div>
+    </section>
+  </aside>
+
+  <div class="app-main">
+
+  <!-- Settings Panel -->
+  <div id="settings-panel" class="settings-panel">
+    <div class="settings-content">
+      <div class="settings-header">
+        <div>
+          <p class="settings-label">WISE Control Center</p>
+          <h2>Settings</h2>
+        </div>
+        <button class="button-ghost" onclick="toggleSettings()">✖</button>
+      </div>
+
+      <div class="settings-tabs">
+        <button class="settings-tab active" data-tab="recognition">Recognition</button>
+        <button class="settings-tab" data-tab="interface">Interface</button>
+        <button class="settings-tab" data-tab="ai">AI & Automation</button>
+        <button class="settings-tab" data-tab="account">Account</button>
+      </div>
+
+      <div class="settings-sections">
+        <section class="settings-section active" data-tab="recognition">
+          <div class="setting-card">
+            <div class="setting-card-header">
+              <div>
+                <h3>Hand Tracking</h3>
+                <p>Fine tune MediaPipe detection for your camera</p>
+              </div>
+              <span class="chip">Live</span>
+            </div>
+            <div class="setting-group">
+              <label>Detection Confidence <span id="confidence-value">0.5</span></label>
+              <input type="range" id="confidence-slider" min="0.1" max="0.9" step="0.1" value="0.5" />
+            </div>
+            <div class="setting-group">
+              <label>Tracking Confidence <span id="tracking-value">0.3</span></label>
+              <input type="range" id="tracking-slider" min="0.1" max="0.9" step="0.1" value="0.3" />
+            </div>
+            <div class="setting-row">
+              <label class="toggle">
+                <input type="checkbox" id="auto-add-checkbox" checked />
+                <span>Auto-add detected letters to text</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="show-confidence-checkbox" />
+                <span>Show confidence overlay</span>
+              </label>
+            </div>
+            <div class="setting-group">
+              <label>Recognition Source</label>
+              <select id="recognition-source">
+                <option value="remote">Remote (Peer)</option>
+                <option value="local">Local (Me)</option>
+              </select>
+            </div>
+            <div class="settings-actions">
+              <button class="button-32 small" onclick="clearText()">Clear Text</button>
+              <button class="button-32 small" id="reset-recognition-settings">Reset Defaults</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section" data-tab="interface">
+          <div class="setting-card">
+            <div class="setting-card-header">
+              <div>
+                <h3>Interface Theme</h3>
+                <p>Choose how WISE looks</p>
+              </div>
+            </div>
+            <div class="theme-options">
+              <label class="theme-option">
+                <input type="radio" name="theme-option" value="dark" />
+                <span>Dark</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme-option" value="light" />
+                <span>Light</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme-option" value="system" />
+                <span>System</span>
+              </label>
+            </div>
+            <div class="setting-group">
+              <label>Interface Scale <span id="ui-scale-value">100%</span></label>
+              <input type="range" id="ui-scale-slider" min="0.9" max="1.2" step="0.01" value="1" />
+            </div>
+            <div class="setting-group">
+              <label>Language</label>
+              <select id="language-select"></select>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="notifications-toggle" />
+              <span>Enable desktop notifications</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section" data-tab="ai">
+          <div class="setting-card">
+            <div class="setting-card-header">
+              <div>
+                <h3>AI Connectivity</h3>
+                <p>Manage premium key and free fallback</p>
+              </div>
+              <span class="chip success">Free Mode Ready</span>
+            </div>
+            <div class="setting-group stacked">
+              <label>Premium (OpenAI)</label>
+              <input 
+                type="password" 
+                id="api-key-input" 
+                placeholder="Paste your OpenAI API key (starts with sk-...)" 
+              />
+              <button onclick="saveAPIKey()" class="button-32 small">Save API Key</button>
+              <div id="api-key-status" class="settings-hint" style="display:none;"></div>
+            </div>
+            <div class="setting-note">
+              <strong>Free AI Enabled</strong>
+              <p>You are connected to our Hugging Face + rule-based assistant. No key required.</p>
+            </div>
+            <div class="settings-actions">
+              <button class="button-32 small" onclick="window.aiChatUI?.toggleChat()">Open AI Chat</button>
+              <button class="button-32 small" onclick="showFreeAIInfo()">View Modes</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section" data-tab="account">
+          <div class="setting-card">
+            <div class="setting-card-header">
+              <div>
+                <h3>Your Profile</h3>
+                <p>Manage access and rooms</p>
+              </div>
+            </div>
+            <div class="profile-summary">
+              <div>
+                <p class="profile-name" id="settings-profile-name">Guest</p>
+                <p class="profile-email" id="settings-profile-email">Use sign in for synced progress.</p>
+              </div>
+              <button class="button-32 small" onclick="window.location.href='signin.html'">Sign In</button>
+            </div>
+            <div class="settings-actions">
+              <button class="button-32 small" onclick="window.roomManager?.enhancedCreateRoom()">Create Smart Room</button>
+              <button class="button-32 small" onclick="leaveRoom()">Leave Room</button>
+            </div>
+            <div class="settings-actions">
+              <button class="button-ghost danger" id="settings-logout-btn">Sign Out</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Practice Mode Panel -->
+  <div id="practice-panel" class="practice-panel">
+    <div class="practice-content">
+      <h2>Practice Mode</h2>
+      <div id="practice-target"></div>
+      <div id="practice-status"></div>
+      <button onclick="nextPractice()" class="button-32">Next Letter</button>
+      <button onclick="togglePracticeMode()" class="button-32">Close</button>
+    </div>
+  </div>
+
+  <!-- Text Output Area -->
+  <div id="text-output-panel" class="text-output-panel">
+    <div class="text-output-header">
+      <h3>Detected Text</h3>
+      <button onclick="toggleTextPanel()" class="button-32 small ghost" id="text-panel-toggle">Hide</button>
+      <div class="text-controls">
+        <button onclick="clearText()" class="button-32 small">Clear</button>
+        <button onclick="copyText()" class="button-32 small">Copy</button>
+        <button onclick="downloadText()" class="button-32 small">Download</button>
+        <button onclick="formatText()" class="button-32 small" title="Format text">Format</button>
+        <button onclick="translateText()" class="button-32 small" title="Translate">Translate</button>
+        <button onclick="speakText()" class="button-32 small" title="Read aloud">🔊</button>
+        <button onclick="toggleHistory()" class="button-32 small">History</button>
+      </div>
+    </div>
+    <div id="text-output" class="text-output"></div>
+    <div class="text-actions">
+      <button onclick="sendToAI()" class="button-32 small">Send to AI</button>
+      <button onclick="searchText()" class="button-32 small">Search</button>
+    </div>
+    <div id="history-panel" class="history-panel">
+      <h4>Detection History</h4>
+      <div id="history-list"></div>
+      <button onclick="clearHistory()" class="button-32 small">Clear History</button>
+    </div>
+  </div>
+  <button id="text-output-reopen" class="button-32 small ghost floating" onclick="toggleTextPanel()" style="display:none;">Show Detected Text</button>
+
+  <!-- Multilingual detected-letter banner -->
+  <div id="letter-banner"></div>
+  <div id="confidence-display" class="confidence-display"></div>
+  
+  <!-- Loading indicator -->
+  <div id="loading-status" style="position:fixed; left:12px; color:#bbb; top:0; z-index:9;">
+    Loading…
+  </div>
+
+  <div class="meet-area">
+    <div class="remote-container">
+      <video id="remote-video" autoplay></video>
+      <canvas id="remote-mediapipes-output"></canvas>
+    </div>
+    <video id="local-video"></video>
+  </div>
+  </div>
+
+  <script defer src="auth-check.js"></script>
+  <script defer src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+  <script defer src="script.js"></script>
+  <script defer src="ai-integration.js"></script>
+  <script defer src="free-ai-integration.js"></script>
+  <script defer src="app-enhanced.js"></script>
+  <script defer src="ai-chat-ui.js"></script>
+  <script defer src="app-advanced.js"></script>
+  <script defer src="resume-analyzer.js"></script>
+  <script defer src="mock-interview.js"></script>
+  <script defer src="mock-test.js"></script>
+  <script defer src="voice-assistant.js"></script>
+  <script defer src="translator-integration.js"></script>
+  <script defer src="complaint-management.js"></script>
+  <script defer src="flight-booking.js"></script>
+  <script defer src="features-menu.js"></script>
+  <script defer src="room-manager.js"></script>
+  <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+  <script defer src="api-client.js"></script>
+  <script defer src="github-integration.js"></script>
+  <script defer src="wellness-engine.js"></script>
+</body>
+</html>
